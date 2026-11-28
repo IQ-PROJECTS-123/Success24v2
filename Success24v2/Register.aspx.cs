@@ -1,18 +1,26 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Net.Mail;
+using System.Net.Mime;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace Success24v2
 {
     public partial class Register : System.Web.UI.Page
     {
         private readonly string connectionString = ConfigurationManager.ConnectionStrings["S24"].ConnectionString;
+
         protected void Page_Load(object sender, EventArgs e)
         {
 
@@ -87,6 +95,8 @@ namespace Success24v2
 
             string reference =
                 txtReference.Text.Trim();
+
+            string photoData = hfPhotoData.Value;
 
 
             // ==========================================
@@ -172,6 +182,12 @@ namespace Success24v2
                 return;
             }
 
+
+            if (string.IsNullOrWhiteSpace(photoData))
+            {
+                ShowMessage("Please capture your live profile photo.", false);
+                return;
+            }
 
             // ==========================================
             // NAME VALIDATION
@@ -507,6 +523,11 @@ namespace Success24v2
                         }
                     }
 
+                    // Save current registration date
+                    DateTime regDate = DateTime.Now;
+
+                    // Validate and save the captured camera photo on the server.
+                    string photoPath = SaveCapturedPhoto(photoData);
 
                     // ==========================================
                     // INSERT
@@ -542,7 +563,9 @@ namespace Success24v2
                             CurrentAddress,
                             PermanentAddress,
 
-                            ReferenceName
+                            ReferenceName,
+                            PhotoPath,
+                            RegDate
                         )
 
                         VALUES
@@ -573,7 +596,9 @@ namespace Success24v2
                             @CurrentAddress,
                             @PermanentAddress,
 
-                            @Reference
+                            @Reference,
+                            @PhotoPath,
+                            @RegDate
                         )";
 
 
@@ -837,6 +862,10 @@ namespace Success24v2
                         ).Value = reference;
 
 
+                        cmd.Parameters.Add("@PhotoPath", SqlDbType.VarChar, 500).Value = photoPath;
+                        cmd.Parameters.Add("@RegDate", SqlDbType.Date).Value = DateTime.Today;
+
+
                         // ==========================================
                         // EXECUTE INSERT
                         // ==========================================
@@ -867,7 +896,8 @@ namespace Success24v2
                                 guardianContact,
                                 currentAddress,
                                 permanentAddress,
-                                reference
+                                reference,
+                                photoPath
                             );
 
                             if (emailSent)
@@ -876,7 +906,7 @@ namespace Success24v2
                                     "Registration completed successfully.",
                                     true);
                             }
-                           
+
 
                             ClearForm();
                         }
@@ -922,62 +952,258 @@ namespace Success24v2
         }
 
 
-        private bool SendRegistrationEmail(string firstname,string lastname,string dob,string course,string graduation,string graduationYear,string masters,string mastersYear,string primaryMobile,string whatsApp,string secondaryMobile,string primaryEmail,string secondaryEmail,string fatherName,string guardianName,string guardianRelationship,string guardianContact,string currentAddress,string permanentAddress,string reference)
+        private string SaveCapturedPhoto(string dataUrl)
+        {
+            if (string.IsNullOrWhiteSpace(dataUrl) ||
+                !dataUrl.StartsWith("data:image/jpeg;base64,", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Invalid profile photo. Please capture the photo again.");
+
+            string base64 = dataUrl.Substring("data:image/jpeg;base64,".Length);
+            byte[] bytes;
+
+            try
+            {
+                bytes = Convert.FromBase64String(base64);
+            }
+            catch
+            {
+                throw new InvalidOperationException("The captured photo is invalid. Please capture it again.");
+            }
+
+            // Limit upload size to 1.5 MB.
+            if (bytes.Length < 10 || bytes.Length > 1536 * 1024)
+                throw new InvalidOperationException("Photo size must be below 1.5 MB. Please capture again.");
+
+            using (MemoryStream input = new MemoryStream(bytes))
+            using (System.Drawing.Image image = System.Drawing.Image.FromStream(input, true, true))
+            {
+                if (image.Width < 600 || image.Height < 700 ||
+                    image.Width > 3000 || image.Height > 4000)
+                    throw new InvalidOperationException("Photo dimensions are not valid. Please capture again.");
+
+                string folder = Server.MapPath("~/Uploads/StudentPhotos/");
+                if (!Directory.Exists(folder))
+                    Directory.CreateDirectory(folder);
+
+                string fileName = Guid.NewGuid().ToString("N") + ".jpg";
+                string fullPath = Path.Combine(folder, fileName);
+
+                // Re-encode as JPEG instead of saving the original submitted byte stream.
+                using (Bitmap cleanImage = new Bitmap(image))
+                {
+                    cleanImage.Save(fullPath, ImageFormat.Jpeg);
+                }
+
+                return "~/Uploads/StudentPhotos/" + fileName;
+            }
+        }
+
+
+        private bool SendRegistrationEmail(
+            string firstname,
+            string lastname,
+            string dob,
+            string course,
+            string graduation,
+            string graduationYear,
+            string masters,
+            string mastersYear,
+            string primaryMobile,
+            string whatsApp,
+            string secondaryMobile,
+            string primaryEmail,
+            string secondaryEmail,
+            string fatherName,
+            string guardianName,
+            string guardianRelationship,
+            string guardianContact,
+            string currentAddress,
+            string permanentAddress,
+            string reference,
+            string photoPath)
         {
             try
             {
                 using (MailMessage mail = new MailMessage())
                 {
-                    // Three email recipients
+                    // ==========================================
+                    // EMAIL RECIPIENTS
+                    // ==========================================
+
                     mail.To.Add("shrikantkumar.info@gmail.com");
                     mail.To.Add("radha@legalex.in");
                     mail.To.Add("shivani.ranaut@orbex.co.in");
                     mail.To.Add("priya@teceonsoft.com");
+                    mail.To.Add("varunravindra2143@gmail.com");
 
                     mail.Subject = "New Student Registration - Success24";
                     mail.IsBodyHtml = true;
 
-                    // Encode user-provided values before inserting into HTML
+                    // ==========================================
+                    // ENCODE USER INPUT
+                    // ==========================================
+
                     Func<string, string> safe = value =>
                         HttpUtility.HtmlEncode(value ?? "");
 
-                    mail.Body = @"
+                    // ==========================================
+                    // GET SAVED PHOTO
+                    // ==========================================
+
+                    string physicalPhotoPath = Server.MapPath(photoPath);
+
+                    bool photoExists = File.Exists(physicalPhotoPath);
+
+                    string photoHtml = "";
+
+                    if (photoExists)
+                    {
+                        photoHtml = @"
+                    <div style='text-align:center;
+                                margin:20px auto;
+                                padding:15px;
+                                background:#fff7ed;
+                                border:1px solid #fed7aa;
+                                border-radius:10px;'>
+
+                        <h3 style='color:#ea580c;'>
+                            Student Profile Photo
+                        </h3>
+
+                        <img src='cid:studentPhoto'
+                             alt='Student Profile Photo'
+                             width='180'
+                             height='220'
+                             style='width:180px;
+                                    height:220px;
+                                    object-fit:cover;
+                                    border:2px solid #ea580c;
+                                    border-radius:8px;' />
+
+                    </div>";
+                    }
+
+                    // ==========================================
+                    // EMAIL HTML BODY
+                    // ==========================================
+
+                    string htmlBody = @"
                 <html>
-                <body style='font-family:Arial,sans-serif;color:#1f2937;'>
-                    <h2 style='color:#ea580c;'>New Student Registration</h2>
-                    <p>A new student registration has been submitted.</p>
+                <body style='font-family:Arial,sans-serif;
+                             color:#1f2937;
+                             background:#f9fafb;
+                             padding:20px;'>
 
-                    <table cellpadding='8' cellspacing='0'
-                        style='border-collapse:collapse;width:100%;'
-                        border='1'>
-                        <tr><th align='left'>Field</th><th align='left'>Details</th></tr>
-                        <tr><td>First Name</td><td>" + safe(firstname) + @"</td></tr>
-                        <tr><td>Last Name</td><td>" + safe(lastname) + @"</td></tr>
-                        <tr><td>Date of Birth</td><td>" + safe(dob) + @"</td></tr>
-                        <tr><td>Course</td><td>" + safe(course) + @"</td></tr>
-                        <tr><td>Graduation Qualification</td><td>" + safe(graduation) + @"</td></tr>
-                        <tr><td>Graduation Passout Year</td><td>" + safe(graduationYear) + @"</td></tr>
-                        <tr><td>Masters Qualification</td><td>" + safe(masters) + @"</td></tr>
-                        <tr><td>Masters Passout Year</td><td>" + safe(mastersYear) + @"</td></tr>
-                        <tr><td>Primary Mobile</td><td>" + safe(primaryMobile) + @"</td></tr>
-                        <tr><td>WhatsApp Number</td><td>" + safe(whatsApp) + @"</td></tr>
-                        <tr><td>Secondary Mobile</td><td>" + safe(secondaryMobile) + @"</td></tr>
-                        <tr><td>Primary Email</td><td>" + safe(primaryEmail) + @"</td></tr>
-                        <tr><td>Secondary Email</td><td>" + safe(secondaryEmail) + @"</td></tr>
-                        <tr><td>Father Name</td><td>" + safe(fatherName) + @"</td></tr>
-                        <tr><td>Guardian Name</td><td>" + safe(guardianName) + @"</td></tr>
-                        <tr><td>Guardian Relationship</td><td>" + safe(guardianRelationship) + @"</td></tr>
-                        <tr><td>Guardian Contact</td><td>" + safe(guardianContact) + @"</td></tr>
-                        <tr><td>Current Address</td><td>" + safe(currentAddress) + @"</td></tr>
-                        <tr><td>Permanent Address</td><td>" + safe(permanentAddress) + @"</td></tr>
-                        <tr><td>Reference</td><td>" + safe(reference) + @"</td></tr>
-                    </table>
+                    <div style='max-width:750px;
+                                margin:auto;
+                                background:#ffffff;
+                                padding:25px;
+                                border-radius:10px;
+                                border:1px solid #e5e7eb;'>
 
-                    <p style='margin-top:20px;color:#6b7280;'>
-                        This is an automated email from Success24.
-                    </p>
+                        <h2 style='color:#ea580c;'>
+                            New Student Registration
+                        </h2>
+
+                        <p>
+                            A new student registration has been submitted.
+                        </p>
+
+                        " + photoHtml + @"
+
+                        <h3 style='color:#ea580c;'>
+                            Student Details
+                        </h3>
+
+                        <table cellpadding='8'
+                               cellspacing='0'
+                               style='border-collapse:collapse;
+                                      width:100%;
+                                      font-size:14px;'
+                               border='1'>
+
+                            <tr style='background:#fff7ed;'>
+                                <th align='left'>Field</th>
+                                <th align='left'>Details</th>
+                            </tr>
+
+                            <tr><td>First Name</td><td>" + safe(firstname) + @"</td></tr>
+                            <tr><td>Last Name</td><td>" + safe(lastname) + @"</td></tr>
+                            <tr><td>Date of Birth</td><td>" + safe(dob) + @"</td></tr>
+                            <tr><td>Course</td><td>" + safe(course) + @"</td></tr>
+
+                            <tr><td>Graduation Qualification</td><td>" + safe(graduation) + @"</td></tr>
+                            <tr><td>Graduation Passout Year</td><td>" + safe(graduationYear) + @"</td></tr>
+
+                            <tr><td>Masters Qualification</td><td>" + safe(masters) + @"</td></tr>
+                            <tr><td>Masters Passout Year</td><td>" + safe(mastersYear) + @"</td></tr>
+
+                            <tr><td>Primary Mobile</td><td>" + safe(primaryMobile) + @"</td></tr>
+                            <tr><td>WhatsApp Number</td><td>" + safe(whatsApp) + @"</td></tr>
+                            <tr><td>Secondary Mobile</td><td>" + safe(secondaryMobile) + @"</td></tr>
+
+                            <tr><td>Primary Email</td><td>" + safe(primaryEmail) + @"</td></tr>
+                            <tr><td>Secondary Email</td><td>" + safe(secondaryEmail) + @"</td></tr>
+
+                            <tr><td>Father Name</td><td>" + safe(fatherName) + @"</td></tr>
+                            <tr><td>Guardian Name</td><td>" + safe(guardianName) + @"</td></tr>
+                            <tr><td>Guardian Relationship</td><td>" + safe(guardianRelationship) + @"</td></tr>
+                            <tr><td>Guardian Contact</td><td>" + safe(guardianContact) + @"</td></tr>
+
+                            <tr><td>Current Address</td><td>" + safe(currentAddress) + @"</td></tr>
+                            <tr><td>Permanent Address</td><td>" + safe(permanentAddress) + @"</td></tr>
+
+                            <tr><td>Reference</td><td>" + safe(reference) + @"</td></tr>
+
+                        </table>
+
+                        <p style='margin-top:20px;
+                                  color:#6b7280;
+                                  font-size:12px;'>
+
+                            This is an automated email from Success24.
+
+                        </p>
+
+                    </div>
+
                 </body>
                 </html>";
+
+                    mail.Body = htmlBody;
+
+                    // ==========================================
+                    // EMBED PHOTO INSIDE EMAIL
+                    // ==========================================
+
+                    if (photoExists)
+                    {
+                        AlternateView htmlView =
+                            AlternateView.CreateAlternateViewFromString(
+                                htmlBody,
+                                null,
+                                MediaTypeNames.Text.Html
+                            );
+
+                        LinkedResource photoResource =
+                            new LinkedResource(
+                                physicalPhotoPath,
+                                MediaTypeNames.Image.Jpeg
+                            );
+
+                        photoResource.ContentId = "studentPhoto";
+
+                        photoResource.TransferEncoding =
+                            TransferEncoding.Base64;
+
+                        htmlView.LinkedResources.Add(photoResource);
+
+                        mail.AlternateViews.Add(htmlView);
+                    }
+
+                    // ==========================================
+                    // SEND EMAIL
+                    // ==========================================
 
                     using (SmtpClient smtp = new SmtpClient())
                     {
@@ -987,13 +1213,19 @@ namespace Success24v2
 
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Registration is already saved; email failure should not undo it.
-                // Log the exception on the server in production.
+                // Registration is already saved.
+                // Email failure does not undo the database registration.
+
+                System.Diagnostics.Trace.WriteLine(
+                    "Registration Email Error: " + ex.ToString()
+                );
+
                 return false;
             }
         }
+
 
         // ==========================================
         // CLEAR FORM
@@ -1040,6 +1272,7 @@ namespace Success24v2
             txtPermanentAddress.Text = "";
 
             txtReference.Text = "";
+            hfPhotoData.Value = "";
         }
 
 
@@ -1087,4 +1320,3 @@ namespace Success24v2
         }
     }
 }
-    

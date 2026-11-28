@@ -84,7 +84,7 @@ namespace Success24v2
                 Session["UserName"] = "Admin";
                 Session["Role"] = "Admin";
 
-                Response.Redirect("AdminPanel.aspx");
+                Response.Redirect("AdminPanel1.aspx");
                 return;
             }
             // ==========================================

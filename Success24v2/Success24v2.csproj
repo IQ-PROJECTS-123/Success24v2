@@ -69,7 +69,7 @@
     <Content Include="AdminEdit.aspx" />
     <Content Include="AdminGallery.aspx" />
     <Content Include="AdminLogin.aspx" />
-    <Content Include="AdminPanel.aspx" />
+    <Content Include="AdminPanel1.aspx" />
     <Content Include="Android App.aspx" />
     <Content Include="Angular.aspx" />
     <Content Include="Automation.aspx" />
@@ -128,8 +128,8 @@
     <Content Include="PHP.aspx" />
     <Content Include="Python Programing.aspx" />
     <Content Include="QA.aspx" />
-    <Content Include="RegistartionForm.aspx" />
     <Content Include="Register.aspx" />
+    <Content Include="RegistartionForm.aspx" />
     <Content Include="SAP ERP.aspx" />
     <Content Include="scss\bootstrap.scss" />
     <Content Include="scss\bootstrap\scss\bootstrap-grid.scss" />
@@ -342,12 +342,12 @@
     <Compile Include="AdminLogin.aspx.designer.cs">
       <DependentUpon>AdminLogin.aspx</DependentUpon>
     </Compile>
-    <Compile Include="AdminPanel.aspx.cs">
-      <DependentUpon>AdminPanel.aspx</DependentUpon>
+    <Compile Include="AdminPanel1.aspx.cs">
+      <DependentUpon>AdminPanel1.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="AdminPanel.aspx.designer.cs">
-      <DependentUpon>AdminPanel.aspx</DependentUpon>
+    <Compile Include="AdminPanel1.aspx.designer.cs">
+      <DependentUpon>AdminPanel1.aspx</DependentUpon>
     </Compile>
     <Compile Include="Android App.aspx.cs">
       <DependentUpon>Android App.aspx</DependentUpon>
@@ -620,19 +620,19 @@
     <Compile Include="QA.aspx.designer.cs">
       <DependentUpon>QA.aspx</DependentUpon>
     </Compile>
-    <Compile Include="RegistartionForm.aspx.cs">
-      <DependentUpon>RegistartionForm.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="RegistartionForm.aspx.designer.cs">
-      <DependentUpon>RegistartionForm.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Register.aspx.cs">
       <DependentUpon>Register.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="RegistartionForm.aspx.cs">
+      <DependentUpon>RegistartionForm.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RegistartionForm.aspx.designer.cs">
+      <DependentUpon>RegistartionForm.aspx</DependentUpon>
     </Compile>
     <Compile Include="SAP ERP.aspx.cs">
       <DependentUpon>SAP ERP.aspx</DependentUpon>

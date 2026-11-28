@@ -42,6 +42,24 @@ namespace Success24v2
         protected global::System.Web.UI.WebControls.TextBox txtReportDate;
 
         /// <summary>
+        /// ddlCourse control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlCourse;
+
+        /// <summary>
+        /// ddlBatchNo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlBatchNo;
+
+        /// <summary>
         /// btnFilter control.
         /// </summary>
         /// <remarks>
@@ -49,6 +67,15 @@ namespace Success24v2
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnFilter;
+
+        /// <summary>
+        /// cardTotal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardTotal;
 
         /// <summary>
         /// lblTotal control.
@@ -60,6 +87,15 @@ namespace Success24v2
         protected global::System.Web.UI.WebControls.Label lblTotal;
 
         /// <summary>
+        /// cardAssigned control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardAssigned;
+
+        /// <summary>
         /// lblAssigned control.
         /// </summary>
         /// <remarks>
@@ -67,6 +103,15 @@ namespace Success24v2
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblAssigned;
+
+        /// <summary>
+        /// cardFollowUp control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardFollowUp;
 
         /// <summary>
         /// lblFollowUp control.
@@ -78,6 +123,15 @@ namespace Success24v2
         protected global::System.Web.UI.WebControls.Label lblFollowUp;
 
         /// <summary>
+        /// cardWorking control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardWorking;
+
+        /// <summary>
         /// lblWorking control.
         /// </summary>
         /// <remarks>
@@ -85,6 +139,15 @@ namespace Success24v2
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblWorking;
+
+        /// <summary>
+        /// cardInterested control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardInterested;
 
         /// <summary>
         /// lblInterested control.
@@ -96,6 +159,15 @@ namespace Success24v2
         protected global::System.Web.UI.WebControls.Label lblInterested;
 
         /// <summary>
+        /// cardNotInterested control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardNotInterested;
+
+        /// <summary>
         /// lblNotInterested control.
         /// </summary>
         /// <remarks>
@@ -105,6 +177,15 @@ namespace Success24v2
         protected global::System.Web.UI.WebControls.Label lblNotInterested;
 
         /// <summary>
+        /// cardConverted control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardConverted;
+
+        /// <summary>
         /// lblConverted control.
         /// </summary>
         /// <remarks>
@@ -112,6 +193,15 @@ namespace Success24v2
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblConverted;
+
+        /// <summary>
+        /// cardStudents control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton cardStudents;
 
         /// <summary>
         /// lblStudents control.
@@ -130,5 +220,41 @@ namespace Success24v2
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvCallerSummary;
+
+        /// <summary>
+        /// lblDetailsHeading control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblDetailsHeading;
+
+        /// <summary>
+        /// lblDetailsCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblDetailsCount;
+
+        /// <summary>
+        /// btnExportCSV control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnExportCSV;
+
+        /// <summary>
+        /// gvDetails control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvDetails;
     }
 }

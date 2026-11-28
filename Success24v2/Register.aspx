@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/24.Master" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="Success24v2.Register" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
+     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> 
     <style>
 
         * {
@@ -171,6 +171,59 @@
             color: #dc2626;
         }
 
+
+        .photo-panel {
+            margin-top: 26px;
+            padding: 22px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #fbfcfe;
+        }
+        .photo-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 230px;
+            gap: 24px;
+            align-items: center;
+        }
+        .camera-frame {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            aspect-ratio: 4 / 5;
+            margin: 0 auto;
+            overflow: hidden;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            background: #111827;
+        }
+        .camera-frame video, .camera-frame img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transform: scaleX(-1);
+        }
+        .camera-guide {
+            position: absolute; inset: 8% 16%;
+            border: 2px dashed rgba(255,255,255,.9);
+            border-radius: 48% 48% 42% 42%;
+            pointer-events: none;
+            box-shadow: 0 0 0 999px rgba(0,0,0,.12);
+        }
+        .photo-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; justify-content:center; }
+        .photo-btn {
+            border:0; border-radius:7px; padding:11px 17px; color:#fff;
+            background:#f65a18; font-weight:700; cursor:pointer;
+        }
+        .photo-btn.secondary { background:#374151; }
+        .photo-btn:disabled { opacity:.45; cursor:not-allowed; }
+        .photo-status { margin-top:12px; font-size:13px; line-height:1.5; font-weight:600; }
+        .photo-status.error { color:#dc2626; }
+        .photo-status.success { color:#15803d; }
+        .photo-rules { color:#4b5563; font-size:13px; line-height:1.7; }
+        .photo-rules ul { padding-left:18px; }
+        @media(max-width:768px) {
+            .photo-layout { grid-template-columns:1fr; }
+            .photo-rules { order:2; }
+        }
+
         @media(max-width:768px) {
 
             .registration-container {
@@ -207,9 +260,190 @@
 
     </style>
 
+
+    <script type="module">
+        import { FaceLandmarker, FilesetResolver } from
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+        const video = document.getElementById("liveCamera");
+        const preview = document.getElementById("capturedPreview");
+        const guide = document.getElementById("cameraGuide");
+        const startBtn = document.getElementById("btnStartCamera");
+        const captureBtn = document.getElementById("btnCapturePhoto");
+        const retakeBtn = document.getElementById("btnRetakePhoto");
+        const statusBox = document.getElementById("photoStatus");
+        const hiddenPhoto = document.getElementById("<%= hfPhotoData.ClientID %>");
+
+        let stream = null, landmarker = null, animationId = null;
+        let faceIsValid = false, captured = false, lastVideoTime = -1;
+
+        function setStatus(message, type) {
+            statusBox.textContent = message;
+            statusBox.className = "photo-status " + (type || "");
+        }
+
+        async function loadFaceDetector() {
+            if (landmarker) return;
+            setStatus("Loading face validation model...", "");
+            const vision = await FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+            );
+            landmarker = await FaceLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+                },
+                runningMode: "VIDEO",
+                numFaces: 2
+            });
+        }
+
+        async function startCamera() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+                    throw new Error("Your browser does not support camera access. Please use a modern browser over HTTPS.");
+                startBtn.disabled = true;
+                await loadFaceDetector();
+                stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                video.srcObject = stream;
+                await video.play();
+                video.style.display = "block";
+                preview.style.display = "none";
+                guide.style.display = "block";
+                captured = false;
+                hiddenPhoto.value = "";
+                captureBtn.disabled = true;
+                setStatus("Camera started. Look straight ahead and move into the center of the guide.", "");
+                detectLoop();
+            } catch (err) {
+                startBtn.disabled = false;
+                setStatus(err.message || "Unable to start camera. Please allow camera permission.", "error");
+            }
+        }
+
+        function detectLoop() {
+            if (!stream || captured) return;
+            if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+                lastVideoTime = video.currentTime;
+                const result = landmarker.detectForVideo(video, performance.now());
+                const faces = result.faceLandmarks || [];
+                faceIsValid = false;
+
+                if (faces.length !== 1) {
+                    setStatus(faces.length === 0
+                        ? "No face detected. Ensure your face is visible and well lit."
+                        : "More than one face detected. Keep only your face in the frame.", "error");
+                } else {
+                    const pts = faces[0];
+                    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+                    const minX = Math.min(...xs), maxX = Math.max(...xs);
+                    const minY = Math.min(...ys), maxY = Math.max(...ys);
+                    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+                    const fw = maxX - minX, fh = maxY - minY;
+
+                    // Government-form style framing: one face, centered, large enough and fully inside frame.
+                    const centered = cx >= 0.40 && cx <= 0.60 && cy >= 0.38 && cy <= 0.62;
+                    const suitableSize = fw >= 0.20 && fw <= 0.62 && fh >= 0.28 && fh <= 0.78;
+                    const fullyVisible = minX > 0.03 && maxX < 0.97 && minY > 0.03 && maxY < 0.97;
+
+                    if (!fullyVisible) {
+                        setStatus("Your full face is not visible. Move slightly back and keep your head inside the frame.", "error");
+                    } else if (!centered) {
+                        setStatus("Please look straight and keep your face in the center of the frame.", "error");
+                    } else if (!suitableSize) {
+                        setStatus("Move a little closer or farther away so your face fits naturally in the guide.", "error");
+                    } else {
+                        faceIsValid = true;
+                        setStatus("Face detected and centered. Hold still and capture your photo.", "success");
+                    }
+                }
+                captureBtn.disabled = !faceIsValid;
+            }
+            animationId = requestAnimationFrame(detectLoop);
+        }
+
+        function stopCamera() {
+            if (animationId) cancelAnimationFrame(animationId);
+            animationId = null;
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+
+        function capturePhoto() {
+            if (!faceIsValid || !stream) {
+                setStatus("Please position one clear, centered face before capturing.", "error");
+                return;
+            }
+            const vw = video.videoWidth, vh = video.videoHeight;
+            if (!vw || !vh) {
+                setStatus("Camera is not ready. Please try again.", "error");
+                return;
+            }
+
+            // Crop the camera feed to a portrait 4:5 photograph.
+            const cropWidth = Math.min(vw, vh * 0.8);
+            const sx = (vw - cropWidth) / 2;
+            const canvas = document.createElement("canvas");
+            canvas.width = 720; canvas.height = 900;
+            const ctx = canvas.getContext("2d");
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, sx, 0, cropWidth, vh, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            if (dataUrl.length > 2_500_000) {
+                setStatus("Captured image is too large. Please try again.", "error");
+                return;
+            }
+            hiddenPhoto.value = dataUrl;
+            preview.src = dataUrl;
+            preview.style.display = "block";
+            video.style.display = "none";
+            guide.style.display = "none";
+            captured = true;
+            captureBtn.disabled = true;
+            retakeBtn.style.display = "inline-block";
+            startBtn.style.display = "none";
+            stopCamera();
+            setStatus("Photo captured successfully. Review it before submitting the registration.", "success");
+        }
+
+        function retakePhoto() {
+            hiddenPhoto.value = "";
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+            retakeBtn.style.display = "none";
+            startBtn.style.display = "inline-block";
+            captureBtn.disabled = true;
+            captured = false;
+            faceIsValid = false;
+            setStatus("Start your camera to capture a new photo.", "");
+            startCamera();
+        }
+
+        startBtn.addEventListener("click", startCamera);
+        captureBtn.addEventListener("click", capturePhoto);
+        retakeBtn.addEventListener("click", retakePhoto);
+
+        // Do not allow submission without a captured camera image.
+const form = document.getElementById("<%= btnRegister.ClientID %>").form;
+form.addEventListener("submit", function(e) {
+    if (!hiddenPhoto.value) {
+        e.preventDefault();
+        setStatus("Please capture your live profile photo before submitting.", "error");
+        document.querySelector(".photo-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+});
+        window.addEventListener("beforeunload", stopCamera);
+    </script>
+
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="registration-container">
+     <div class="registration-container">
 
         <!-- PAGE HEADER -->
 
@@ -677,6 +911,43 @@
 
             </div>
 
+            <!-- LIVE PROFILE PHOTO CAPTURE -->
+            <div class="photo-panel">
+                <h2 class="section-title">Upload Your <span>Profile Photo</span></h2>
+                <p style="color:#6b7280;font-size:14px;margin-top:-10px;">
+                    Capture a recent live photograph using your camera. Uploaded gallery photos are not accepted.
+                </p>
+                <div class="photo-layout">
+                    <div>
+                        <div class="camera-frame">
+                            <video id="liveCamera" autoplay playsinline muted></video>
+                            <img id="capturedPreview" alt="Captured profile photo" style="display:none;" />
+                            <div class="camera-guide" id="cameraGuide"></div>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" id="btnStartCamera" class="photo-btn">Start Camera</button>
+                            <button type="button" id="btnCapturePhoto" class="photo-btn" disabled>Capture Photo</button>
+                            <button type="button" id="btnRetakePhoto" class="photo-btn secondary" style="display:none;">Retake</button>
+                        </div>
+                        <div id="photoStatus" class="photo-status" aria-live="polite">
+                            Start your camera and position your face inside the guide.
+                        </div>
+                    </div>
+                    <div class="photo-rules">
+                        <strong>Photo requirements</strong>
+                        <ul>
+                            <li>Only one face must be visible.</li>
+                            <li>Look straight at the camera.</li>
+                            <li>Keep your face centered and fully visible.</li>
+                            <li>Use a plain, well-lit background.</li>
+                            <li>Remove masks, caps and sunglasses.</li>
+                            <li>Keep the camera steady and avoid blur.</li>
+                        </ul>
+                        <p><strong>Note:</strong> Camera access requires HTTPS (or localhost) and your permission.</p>
+                    </div>
+                </div>
+                <asp:HiddenField ID="hfPhotoData" runat="server" />
+            </div>
 
             <!-- WHATSAPP NOTE -->
 
@@ -861,4 +1132,185 @@
         });
 
     </script>
+
+    <script type="module">
+        import { FaceLandmarker, FilesetResolver } from
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+        const video = document.getElementById("liveCamera");
+        const preview = document.getElementById("capturedPreview");
+        const guide = document.getElementById("cameraGuide");
+        const startBtn = document.getElementById("btnStartCamera");
+        const captureBtn = document.getElementById("btnCapturePhoto");
+        const retakeBtn = document.getElementById("btnRetakePhoto");
+        const statusBox = document.getElementById("photoStatus");
+        const hiddenPhoto = document.getElementById("<%= hfPhotoData.ClientID %>");
+
+        let stream = null, landmarker = null, animationId = null;
+        let faceIsValid = false, captured = false, lastVideoTime = -1;
+
+        function setStatus(message, type) {
+            statusBox.textContent = message;
+            statusBox.className = "photo-status " + (type || "");
+        }
+
+        async function loadFaceDetector() {
+            if (landmarker) return;
+            setStatus("Loading face validation model...", "");
+            const vision = await FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+            );
+            landmarker = await FaceLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+                },
+                runningMode: "VIDEO",
+                numFaces: 2
+            });
+        }
+
+        async function startCamera() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+                    throw new Error("Your browser does not support camera access. Please use a modern browser over HTTPS.");
+                startBtn.disabled = true;
+                await loadFaceDetector();
+                stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                video.srcObject = stream;
+                await video.play();
+                video.style.display = "block";
+                preview.style.display = "none";
+                guide.style.display = "block";
+                captured = false;
+                hiddenPhoto.value = "";
+                captureBtn.disabled = true;
+                setStatus("Camera started. Look straight ahead and move into the center of the guide.", "");
+                detectLoop();
+            } catch (err) {
+                startBtn.disabled = false;
+                setStatus(err.message || "Unable to start camera. Please allow camera permission.", "error");
+            }
+        }
+
+        function detectLoop() {
+            if (!stream || captured) return;
+            if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+                lastVideoTime = video.currentTime;
+                const result = landmarker.detectForVideo(video, performance.now());
+                const faces = result.faceLandmarks || [];
+                faceIsValid = false;
+
+                if (faces.length !== 1) {
+                    setStatus(faces.length === 0
+                        ? "No face detected. Ensure your face is visible and well lit."
+                        : "More than one face detected. Keep only your face in the frame.", "error");
+                } else {
+                    const pts = faces[0];
+                    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+                    const minX = Math.min(...xs), maxX = Math.max(...xs);
+                    const minY = Math.min(...ys), maxY = Math.max(...ys);
+                    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+                    const fw = maxX - minX, fh = maxY - minY;
+
+                    // Government-form style framing: one face, centered, large enough and fully inside frame.
+                    const centered = cx >= 0.40 && cx <= 0.60 && cy >= 0.38 && cy <= 0.62;
+                    const suitableSize = fw >= 0.20 && fw <= 0.62 && fh >= 0.28 && fh <= 0.78;
+                    const fullyVisible = minX > 0.03 && maxX < 0.97 && minY > 0.03 && maxY < 0.97;
+
+                    if (!fullyVisible) {
+                        setStatus("Your full face is not visible. Move slightly back and keep your head inside the frame.", "error");
+                    } else if (!centered) {
+                        setStatus("Please look straight and keep your face in the center of the frame.", "error");
+                    } else if (!suitableSize) {
+                        setStatus("Move a little closer or farther away so your face fits naturally in the guide.", "error");
+                    } else {
+                        faceIsValid = true;
+                        setStatus("Face detected and centered. Hold still and capture your photo.", "success");
+                    }
+                }
+                captureBtn.disabled = !faceIsValid;
+            }
+            animationId = requestAnimationFrame(detectLoop);
+        }
+
+        function stopCamera() {
+            if (animationId) cancelAnimationFrame(animationId);
+            animationId = null;
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+
+        function capturePhoto() {
+            if (!faceIsValid || !stream) {
+                setStatus("Please position one clear, centered face before capturing.", "error");
+                return;
+            }
+            const vw = video.videoWidth, vh = video.videoHeight;
+            if (!vw || !vh) {
+                setStatus("Camera is not ready. Please try again.", "error");
+                return;
+            }
+
+            // Crop the camera feed to a portrait 4:5 photograph.
+            const cropWidth = Math.min(vw, vh * 0.8);
+            const sx = (vw - cropWidth) / 2;
+            const canvas = document.createElement("canvas");
+            canvas.width = 720; canvas.height = 900;
+            const ctx = canvas.getContext("2d");
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, sx, 0, cropWidth, vh, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            if (dataUrl.length > 2_500_000) {
+                setStatus("Captured image is too large. Please try again.", "error");
+                return;
+            }
+            hiddenPhoto.value = dataUrl;
+            preview.src = dataUrl;
+            preview.style.display = "block";
+            video.style.display = "none";
+            guide.style.display = "none";
+            captured = true;
+            captureBtn.disabled = true;
+            retakeBtn.style.display = "inline-block";
+            startBtn.style.display = "none";
+            stopCamera();
+            setStatus("Photo captured successfully. Review it before submitting the registration.", "success");
+        }
+
+        function retakePhoto() {
+            hiddenPhoto.value = "";
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+            retakeBtn.style.display = "none";
+            startBtn.style.display = "inline-block";
+            captureBtn.disabled = true;
+            captured = false;
+            faceIsValid = false;
+            setStatus("Start your camera to capture a new photo.", "");
+            startCamera();
+        }
+
+        startBtn.addEventListener("click", startCamera);
+        captureBtn.addEventListener("click", capturePhoto);
+        retakeBtn.addEventListener("click", retakePhoto);
+
+        // Do not allow submission without a captured camera image.
+        const form = document.getElementById("<%= btnRegister.ClientID %>").form;
+        form.addEventListener("submit", function (e) {
+            if (!hiddenPhoto.value) {
+                e.preventDefault();
+                setStatus("Please capture your live profile photo before submitting.", "error");
+                document.querySelector(".photo-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+        window.addEventListener("beforeunload", stopCamera);
+    </script>
+
 </asp:Content>

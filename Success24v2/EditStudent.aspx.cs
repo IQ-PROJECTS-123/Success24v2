@@ -22,28 +22,27 @@ namespace Success24v2
         }
 
         protected void Page_Load(object sender, EventArgs e)
-        {            
+        {
+            // Check login
             if (Session["UserID"] == null)
             {
                 Response.Redirect("~/AdminLogin.aspx");
                 return;
             }
 
-            if (Session["Role"] == null ||
-                !string.Equals(Session["Role"].ToString(), "Admin",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                Response.Redirect("~/MyLeads.aspx");
-                return;
-            }
-            if (Session["Role"] == null ||
-               !string.Equals(Session["Role"].ToString(), "Caller",
-                   StringComparison.OrdinalIgnoreCase))
+            // Allow Admin and Caller
+            string role = Convert.ToString(Session["Role"]);
+
+            if (!string.Equals(role, "Admin",
+                StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(role, "Caller",
+                StringComparison.OrdinalIgnoreCase))
             {
                 Response.Redirect("~/MyLeads.aspx");
                 return;
             }
 
+            // Validate Student ID
             if (StudentId <= 0)
             {
                 ShowMessage("Invalid student ID.", false);
