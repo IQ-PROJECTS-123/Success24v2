@@ -787,6 +787,26 @@ form.addEventListener("submit", function(e) {
                     </asp:TextBox>
 
                 </div>
+                 <!-- FATHER NAME -->
+
+                 <div class="form-group">
+
+                     <label>
+                         Father Contact
+                         <span class="required">*</span>
+                     </label>
+
+                    <asp:TextBox
+                        ID="txtfno"
+                        runat="server"
+                        TextMode="SingleLine"
+                        CssClass="form-control"
+                        placeholder="Enter 10 digit father's contact number"
+                        MaxLength="10"
+                        inputmode="numeric">
+                    </asp:TextBox>
+
+                 </div>
 
 
                 <!-- GUARDIAN NAME -->

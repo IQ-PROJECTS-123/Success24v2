@@ -59,10 +59,10 @@ namespace Success24v2
         private void LoadStudent()
         {
             string query = @"
-                SELECT ID, FirstName, LastName, DOB, Course,BatchNo, Email1,
-                       PrimaryMobile, Qualification, PassoutYear,
+                SELECT ID, FirstName, LastName, DOB, Course,BatchNo,Contribution, Email1,
+                       PrimaryMobile,SecondaryMobile,WhatsappNo, Qualification, PassoutYear,
                        MastersQualification, MastersPassoutYear,
-                       FatherName, GuardianName, GuardianRelationship,
+                       FatherName,FatherContact, GuardianName, GuardianRelationship,
                        ParentNo, CurrentAddress, PermanentAddress,
                        ReferenceName
                 FROM StudentRegistration
@@ -91,8 +91,11 @@ namespace Success24v2
             txtDOB.Text = GetDateForInput(row, "DOB");
             txtCourse.Text = GetText(row, "Course");
             txtbatch.Text = GetText(row, "BatchNo");
+            txtCon.Text = GetText(row, "Contribution");
             txtEmail.Text = GetText(row, "Email1");
             txtMobile.Text = GetText(row, "PrimaryMobile");
+            txtsecno.Text = GetText(row, "SecondaryMobile");
+            txtwap.Text = GetText(row, "WhatsappNo");
 
             txtQualification.Text = GetText(row, "Qualification");
             txtPassoutYear.Text = GetText(row, "PassoutYear");
@@ -100,6 +103,7 @@ namespace Success24v2
             txtMastersPassoutYear.Text = GetText(row, "MastersPassoutYear");
 
             txtFatherName.Text = GetText(row, "FatherName");
+            txtfno.Text = GetText(row, "FatherContact");
             txtGuardianName.Text = GetText(row, "GuardianName");
             txtGuardianRelationship.Text = GetText(row, "GuardianRelationship");
             txtParentNo.Text = GetText(row, "ParentNo");
@@ -141,13 +145,17 @@ namespace Success24v2
                     DOB = @DOB,
                     Course = @Course,
                     BatchNo=@BatchNo,
+                    Contribution=@Contribution,
                     Email1 = @Email1,
                     PrimaryMobile = @PrimaryMobile,
+                    SecondaryMobile=@SecondaryMobile,
+                    WhatsappNo=@WhatsappNo,
                     Qualification = @Qualification,
                     PassoutYear = @PassoutYear,
                     MastersQualification = @MastersQualification,
                     MastersPassoutYear = @MastersPassoutYear,
                     FatherName = @FatherName,
+                    FatherContact=@FatherContact,
                     GuardianName = @GuardianName,
                     GuardianRelationship = @GuardianRelationship,
                     ParentNo = @ParentNo,
@@ -172,11 +180,18 @@ namespace Success24v2
                 new SqlParameter("BatchNo",SqlDbType.NVarChar,10)
                 {Value=DbValue(txtbatch.Text) },
 
+                new SqlParameter("Contribution",SqlDbType.NVarChar,10)
+                {Value=DbValue(txtCon.Text) },
+
                 new SqlParameter("@Email1", SqlDbType.NVarChar, 200)
                     { Value = DbValue(txtEmail.Text) },
 
                 new SqlParameter("@PrimaryMobile", SqlDbType.NVarChar, 20)
                     { Value = DbValue(txtMobile.Text) },
+                new SqlParameter("@SecondaryaryMobile", SqlDbType.NVarChar, 20)
+                    { Value = DbValue(txtsecno.Text) },
+                new SqlParameter("@WhatsappNo", SqlDbType.NVarChar, 20)
+                    { Value = DbValue(txtwap.Text) },
 
                 new SqlParameter("@Qualification", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtQualification.Text) },
@@ -192,6 +207,8 @@ namespace Success24v2
 
                 new SqlParameter("@FatherName", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtFatherName.Text) },
+                new SqlParameter("@FatherContact", SqlDbType.NVarChar, 20)
+                    { Value = DbValue(txtfno.Text) },
 
                 new SqlParameter("@GuardianName", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtGuardianName.Text) },

@@ -77,6 +77,8 @@ namespace Success24v2
 
             string fatherName =
                 txtFatherName.Text.Trim();
+            string FatherContact =
+               txtfno.Text.Trim();
 
             string guardianName =
                 txtGuardianName.Text.Trim();
@@ -311,6 +313,16 @@ namespace Success24v2
                 return;
             }
 
+            if (!Regex.IsMatch(
+                  whatsApp,
+                  @"^[0-9]{10}$"))
+            {
+                ShowMessage(
+                    "Father's Contact number must contain exactly 10 digits.",
+                    false);
+
+                return;
+            }
 
             // ==========================================
             // EMAIL VALIDATION
@@ -556,6 +568,7 @@ namespace Success24v2
                             Email2,
 
                             FatherName,
+                            FatherContact,
                             GuardianName,
                             GuardianRelationship,
                             ParentNo,
@@ -589,6 +602,7 @@ namespace Success24v2
                             @Email2,
 
                             @FatherName,
+                            @FatherContact,
                             @GuardianName,
                             @GuardianRelationship,
                             @ParentNo,
@@ -780,6 +794,12 @@ namespace Success24v2
                                 : fatherName;
 
 
+                        cmd.Parameters.Add(
+                           "@FatherContact",
+                           SqlDbType.VarChar,
+                           20
+                       ).Value = FatherContact;
+
                         // ==========================================
                         // GUARDIAN
                         // ==========================================
@@ -891,6 +911,7 @@ namespace Success24v2
                                 primaryEmail,
                                 secondaryEmail,
                                 fatherName,
+                                FatherContact,
                                 guardianName,
                                 guardianRelationship,
                                 guardianContact,
@@ -1014,6 +1035,7 @@ namespace Success24v2
             string primaryEmail,
             string secondaryEmail,
             string fatherName,
+            string fatherContact,
             string guardianName,
             string guardianRelationship,
             string guardianContact,
@@ -1146,6 +1168,8 @@ namespace Success24v2
                             <tr><td>Secondary Email</td><td>" + safe(secondaryEmail) + @"</td></tr>
 
                             <tr><td>Father Name</td><td>" + safe(fatherName) + @"</td></tr>
+                            <tr><td>Father Name</td><td>"+ safe(fatherContact) + @"</td></tr>
+
                             <tr><td>Guardian Name</td><td>" + safe(guardianName) + @"</td></tr>
                             <tr><td>Guardian Relationship</td><td>" + safe(guardianRelationship) + @"</td></tr>
                             <tr><td>Guardian Contact</td><td>" + safe(guardianContact) + @"</td></tr>
@@ -1260,6 +1284,8 @@ namespace Success24v2
             txtSecondaryEmail.Text = "";
 
             txtFatherName.Text = "";
+            txtfno.Text = "";
+
 
             txtGuardianName.Text = "";
 

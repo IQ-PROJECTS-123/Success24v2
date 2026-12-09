@@ -222,7 +222,7 @@ namespace Success24v2
         {
             return @"
                 SELECT
-                    L.ID AS LeadID,
+                    ROW_NUMBER() OVER (ORDER BY LA.AssignedOn DESC, L.ID DESC) AS [S.No.],
                     L.Name,
                     L.Email,
                     L.Phone,
@@ -725,7 +725,7 @@ namespace Success24v2
         {
             string query = @"
                 SELECT
-                    ID,
+                    ROW_NUMBER() OVER (ORDER BY ID DESC) AS [S.No.],
                     FirstName,
                     LastName,
                     Email1,

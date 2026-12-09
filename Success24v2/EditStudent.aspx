@@ -355,6 +355,11 @@
                              <asp:TextBox ID="txtbatch" runat="server"
                                  MaxLength="4" placeholder="Enter Batch No" />
                          </div>
+                          <div class="field">
+                              <label>Contribution</label>
+                              <asp:TextBox ID="txtCon" runat="server"
+                                  MaxLength="4" placeholder="Enter Contribution(In Months)" />
+                          </div>
                         <div class="field">
                             <label>Email Address</label>
                             <asp:TextBox ID="txtEmail" runat="server"
@@ -365,8 +370,18 @@
                         <div class="field">
                             <label>Primary Mobile</label>
                             <asp:TextBox ID="txtMobile" runat="server"
-                                MaxLength="20" placeholder="Enter mobile number" />
+                                MaxLength="20" placeholder="Enter Primary number" />
                         </div>
+                        <div class="field">
+                                <label>Primary Mobile</label>
+                                <asp:TextBox ID="txtsecno" runat="server"
+                                    MaxLength="20" placeholder="Enter Secondary number" />
+                            </div>
+                        <div class="field">
+                                <label>Whatsapp Number</label>
+                                <asp:TextBox ID="txtwap" runat="server"
+                                    MaxLength="20" placeholder="Enter Whatsapp number" />
+                            </div>
                     </div>
                 </div>
             </section>
@@ -422,6 +437,11 @@
                             <label>Father's Name</label>
                             <asp:TextBox ID="txtFatherName" runat="server"
                                 MaxLength="150" placeholder="Enter father's name" />
+                        </div>
+                         <div class="field">
+                            <label>Father's Mobile Number</label>
+                            <asp:TextBox ID="txtfno" runat="server"
+                                MaxLength="20" placeholder="Enter Father's mobile" />
                         </div>
 
                         <div class="field">

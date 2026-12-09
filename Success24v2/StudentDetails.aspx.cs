@@ -72,6 +72,8 @@ namespace Success24v2
                     Course,
                     Email1,
                     PrimaryMobile,
+                    SecondaryMobile,
+                    WhatsappNo,
                     Qualification,
                     PassoutYear,
                     MastersQualification,
@@ -80,6 +82,7 @@ namespace Success24v2
                     GuardianName,
                     GuardianRelationship,
                     ParentNo,
+                    FatherContact,
                     CurrentAddress,
                     PermanentAddress,
                     ReferenceName

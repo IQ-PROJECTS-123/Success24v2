@@ -738,9 +738,11 @@
 
                     <Columns>
 
-                        <asp:BoundField
-                            DataField="ID"
-                            HeaderText="ID" />
+                       <asp:TemplateField HeaderText="S.No.">
+                            <ItemTemplate>
+                                <%# Container.DataItemIndex + 1 %>
+                            </ItemTemplate>
+                        </asp:TemplateField>
 
                         <asp:BoundField
                             DataField="FirstName"
@@ -760,15 +762,21 @@
 
                         <asp:BoundField
                             DataField="PrimaryMobile"
-                            HeaderText="Mobile No" />
+                            HeaderText="Primary Mobile No" />
+                         <asp:BoundField
+                             DataField="SecondaryMobile"
+                             HeaderText="Secondary Mobile No" />
+                         <asp:BoundField
+                             DataField="WhatsAppNo"
+                             HeaderText="WhatsApp No" />
 
                         <asp:BoundField
                             DataField="Qualification"
                             HeaderText="GraduationQualification" />
 
                         <asp:BoundField
-                        DataField="PassoutYear"
-                        HeaderText="Graduation Passout Year" />
+                            DataField="PassoutYear"
+                            HeaderText="Graduation Passout Year" />
 
                         <asp:BoundField
                             DataField="MastersQualification"
@@ -792,6 +800,9 @@
                          <asp:BoundField
                             DataField="ParentNo"
                             HeaderText="Guardian's No" />
+                        <asp:BoundField
+                            DataField="FatherContact"
+                            HeaderText="Father's Contact" />
                          <asp:BoundField
                              DataField="CurrentAddress"
                              HeaderText="Current Address" />
