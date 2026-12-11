@@ -288,6 +288,7 @@
     <Content Include="SuccessStory.aspx" />
     <Content Include="test.aspx" />
     <Content Include="ViewLead.aspx" />
+    <Content Include="ViewStudent.aspx" />
     <Content Include="ViewSwitcher.ascx" />
     <Content Include="Web Design.aspx" />
     <Content Include="Web.config" />
@@ -712,6 +713,13 @@
     </Compile>
     <Compile Include="ViewLead.aspx.designer.cs">
       <DependentUpon>ViewLead.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ViewStudent.aspx.cs">
+      <DependentUpon>ViewStudent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ViewStudent.aspx.designer.cs">
+      <DependentUpon>ViewStudent.aspx</DependentUpon>
     </Compile>
     <Compile Include="ViewSwitcher.ascx.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>

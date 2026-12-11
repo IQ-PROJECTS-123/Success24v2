@@ -474,9 +474,48 @@ namespace Success24v2
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = @"SELECT COUNT(*) AS Total,SUM(CASE WHEN L.Status IN('Interested','Not Interested','Working','Follow Up','Converted')THEN 1 ELSE 0 END) AS Completed, SUM(CASE WHEN L.Status = 'Assigned' THEN 1 ELSE 0 END) AS Pending, SUM(CASE WHEN L.Status = 'Interested' THEN 1 ELSE 0 END) AS Interested, SUM(CASE WHEN L.Status = 'Not Interested' THEN 1 ELSE 0 END) AS NotInterested, SUM(CASE WHEN L.Status = 'Working' THEN 1 ELSE 0 END) AS Working, SUM(CASE WHEN L.Status = 'Follow Up' THEN 1 ELSE 0 END) AS FollowUp,SUM(CASE WHEN L.Status = 'Converted' THEN 1 ELSE 0 END) AS Converted FROM LeadAssignment LA INNER JOIN Leads L ON LA.LeadID = L.ID WHERE LA.AssignedTo = @UserID AND LA.IsActive = 1 AND CAST(LA.AssignedOn AS DATE)= CAST(GETDATE() AS DATE)";
+                string query = @"
+                SELECT
+                    COUNT(*) AS Total,
+
+                    SUM(CASE WHEN L.Status IN
+                        ('Interested','Not Interested','Working','Follow Up','Converted')
+                        THEN 1 ELSE 0 END) AS Completed,
+
+                    SUM(CASE WHEN L.Status = 'Assigned'
+                        THEN 1 ELSE 0 END) AS Pending,
+
+                    SUM(CASE WHEN L.Status = 'Interested'
+                        THEN 1 ELSE 0 END) AS Interested,
+
+                    SUM(CASE WHEN L.Status = 'Not Interested'
+                        THEN 1 ELSE 0 END) AS NotInterested,
+
+                    SUM(CASE WHEN L.Status = 'Working'
+                        THEN 1 ELSE 0 END) AS Working,
+
+                    SUM(CASE WHEN L.Status = 'Follow Up'
+                        THEN 1 ELSE 0 END) AS FollowUp,
+
+                    SUM(CASE WHEN L.Status = 'Converted'
+                        THEN 1 ELSE 0 END) AS Converted
+
+                FROM LeadAssignment LA
+                INNER JOIN Leads L ON LA.LeadID = L.ID
+
+                WHERE
+                    LA.AssignedTo = @UserID
+                    AND LA.IsActive = 1
+                    AND LA.AssignedOn >= @TodayStart
+                    AND LA.AssignedOn < @TodayEnd";
+
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    DateTime indiaToday = GetIndiaToday();
+
+                    cmd.Parameters.Add("@TodayStart", SqlDbType.DateTime).Value = indiaToday;
+
+                    cmd.Parameters.Add("@TodayEnd", SqlDbType.DateTime).Value = indiaToday.AddDays(1);
                     cmd.Parameters.Add("@UserID",SqlDbType.Int).Value = userID;
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -508,9 +547,33 @@ namespace Success24v2
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = @"SELECT M.Name AS CallerName,COUNT(*) AS Total,SUM(CASE WHEN L.Status = 'Interested' THEN 1 ELSE 0 END) AS Interested,SUM(CASE WHEN L.Status = 'Not Interested' THEN 1 ELSE 0 END) AS NotInterested,SUM(CASE WHEN L.Status = 'Working' THEN 1 ELSE 0 END) AS Working,SUM(CASE WHEN L.Status = 'Follow Up' THEN 1 ELSE 0 END) AS FollowUp,SUM(CASE WHEN L.Status = 'Converted' THEN 1 ELSE 0 END) AS Converted,SUM(CASE WHEN L.Status = 'Assigned' THEN 1 ELSE 0 END) AS Pending FROM LeadAssignment LA INNER JOIN Leads L ON LA.LeadID = L.ID INNER JOIN Members M ON LA.AssignedTo = M.ID WHERE LA.IsActive = 1 AND CAST(LA.AssignedOn AS DATE)= CAST(GETDATE() AS DATE) GROUP BY M.ID,M.Name ORDER BY M.Name;";
+                string query = @"
+    SELECT
+        M.Name AS CallerName,
+        COUNT(*) AS Total,
+        SUM(CASE WHEN L.Status = 'Interested' THEN 1 ELSE 0 END) AS Interested,
+        SUM(CASE WHEN L.Status = 'Not Interested' THEN 1 ELSE 0 END) AS NotInterested,
+        SUM(CASE WHEN L.Status = 'Working' THEN 1 ELSE 0 END) AS Working,
+        SUM(CASE WHEN L.Status = 'Follow Up' THEN 1 ELSE 0 END) AS FollowUp,
+        SUM(CASE WHEN L.Status = 'Converted' THEN 1 ELSE 0 END) AS Converted,
+        SUM(CASE WHEN L.Status = 'Assigned' THEN 1 ELSE 0 END) AS Pending
+    FROM LeadAssignment LA
+    INNER JOIN Leads L ON LA.LeadID = L.ID
+    INNER JOIN Members M ON LA.AssignedTo = M.ID
+    WHERE
+        LA.IsActive = 1
+        AND LA.AssignedOn >= @TodayStart
+        AND LA.AssignedOn < @TodayEnd
+    GROUP BY M.ID, M.Name
+    ORDER BY M.Name";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    DateTime indiaToday = GetIndiaToday();
+
+                    cmd.Parameters.Add("@TodayStart", SqlDbType.DateTime).Value = indiaToday;
+
+                    cmd.Parameters.Add("@TodayEnd", SqlDbType.DateTime).Value = indiaToday.AddDays(1);
+
                     using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
                         da.Fill(dt);
@@ -576,7 +639,7 @@ namespace Success24v2
 
                 StringBuilder emailBody = new StringBuilder();
 
-                emailBody.Append(@"<html> <body style='font-family:Arial;font-size:14px;'> <h2>Today's Lead Management Report</h2> <p> <b>Date:</b> " + DateTime.Today.ToString("dd-MMM-yyyy") + @"</p> <table border='1' cellpadding='8' cellspacing='0' style='width:90%; border-collapse:collapse; font-family:Arial; font-size:14px;'> <tr> <th>Caller</th> <th>Total</th> <th>Interested</th> <th>Not Interested</th> <th>Working</th> <th>Follow Up</th> <th>Converted</th> <th>Pending</th> </tr>");
+                emailBody.Append(@"<html> <body style='font-family:Arial;font-size:14px;'> <h2>Today's Lead Management Report</h2> <p> <b>Date:</b> " + GetIndiaToday().ToString("dd-MMM-yyyy") + @"</p> <table border='1' cellpadding='8' cellspacing='0' style='width:90%; border-collapse:collapse; font-family:Arial; font-size:14px;'> <tr> <th>Caller</th> <th>Total</th> <th>Interested</th> <th>Not Interested</th> <th>Working</th> <th>Follow Up</th> <th>Converted</th> <th>Pending</th> </tr>");
                 foreach (DataRow row in reportTable.Rows)
                 {
                     emailBody.Append("<tr>");

@@ -59,12 +59,12 @@ namespace Success24v2
         private void LoadStudent()
         {
             string query = @"
-                SELECT ID, FirstName, LastName, DOB, Course,BatchNo,Contribution, Email1,
+                SELECT ID, FirstName, LastName, DOB, Course,BatchNo,Contribution, Email1,Email2,
                        PrimaryMobile,SecondaryMobile,WhatsappNo, Qualification, PassoutYear,
                        MastersQualification, MastersPassoutYear,
                        FatherName,FatherContact, GuardianName, GuardianRelationship,
                        ParentNo, CurrentAddress, PermanentAddress,
-                       ReferenceName
+                       ReferenceName,VerificationRemarks,VerificationRemarks1,VerificationRemarks2,VerificationRemarks3
                 FROM StudentRegistration
                 WHERE ID = @ID;";
 
@@ -93,6 +93,7 @@ namespace Success24v2
             txtbatch.Text = GetText(row, "BatchNo");
             txtCon.Text = GetText(row, "Contribution");
             txtEmail.Text = GetText(row, "Email1");
+            txtEmail1.Text = GetText(row, "Email2");
             txtMobile.Text = GetText(row, "PrimaryMobile");
             txtsecno.Text = GetText(row, "SecondaryMobile");
             txtwap.Text = GetText(row, "WhatsappNo");
@@ -111,6 +112,11 @@ namespace Success24v2
             txtCurrentAddress.Text = GetText(row, "CurrentAddress");
             txtPermanentAddress.Text = GetText(row, "PermanentAddress");
             txtReferenceName.Text = GetText(row, "ReferenceName");
+            txtff1.Text = GetText(row, "VerificationRemarks");
+            txtff2.Text = GetText(row, "VerificationRemarks1");
+            txtff3.Text = GetText(row, "VerificationRemarks2");
+            txtff4.Text = GetText(row, "VerificationRemarks3");
+
         }
 
         protected void btnUpdate_Click(object sender, EventArgs e)
@@ -137,7 +143,20 @@ namespace Success24v2
 
                 dobValue = dob.Date;
             }
+            object mastersYearValue = DBNull.Value;
 
+            if (!string.IsNullOrWhiteSpace(txtMastersPassoutYear.Text))
+            {
+                int mastersYear;
+
+                if (!int.TryParse(txtMastersPassoutYear.Text.Trim(), out mastersYear))
+                {
+                    ShowMessage("Please enter a valid Master's passing year.", false);
+                    return;
+                }
+
+                mastersYearValue = mastersYear;
+            }
             string query = @"
                 UPDATE StudentRegistration
                 SET FirstName = @FirstName,
@@ -147,6 +166,7 @@ namespace Success24v2
                     BatchNo=@BatchNo,
                     Contribution=@Contribution,
                     Email1 = @Email1,
+                    Email2=@Email2,
                     PrimaryMobile = @PrimaryMobile,
                     SecondaryMobile=@SecondaryMobile,
                     WhatsappNo=@WhatsappNo,
@@ -161,7 +181,11 @@ namespace Success24v2
                     ParentNo = @ParentNo,
                     CurrentAddress = @CurrentAddress,
                     PermanentAddress = @PermanentAddress,
-                    ReferenceName = @ReferenceName
+                    ReferenceName = @ReferenceName,
+                    VerificationRemarks=@VerificationRemarks,
+                    VerificationRemarks1=@VerificationRemarks1,
+                    VerificationRemarks2=@VerificationRemarks2,
+                    VerificationRemarks3=@VerificationRemarks3
                 WHERE ID = @ID;";
 
             SqlParameter[] parameters =
@@ -186,9 +210,12 @@ namespace Success24v2
                 new SqlParameter("@Email1", SqlDbType.NVarChar, 200)
                     { Value = DbValue(txtEmail.Text) },
 
+                new SqlParameter("@Email2", SqlDbType.NVarChar, 200)
+                    { Value = DbValue(txtEmail1.Text) },
+
                 new SqlParameter("@PrimaryMobile", SqlDbType.NVarChar, 20)
                     { Value = DbValue(txtMobile.Text) },
-                new SqlParameter("@SecondaryaryMobile", SqlDbType.NVarChar, 20)
+                new SqlParameter("@SecondaryMobile", SqlDbType.VarChar, 15)
                     { Value = DbValue(txtsecno.Text) },
                 new SqlParameter("@WhatsappNo", SqlDbType.NVarChar, 20)
                     { Value = DbValue(txtwap.Text) },
@@ -202,8 +229,8 @@ namespace Success24v2
                 new SqlParameter("@MastersQualification", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtMastersQualification.Text) },
 
-                new SqlParameter("@MastersPassoutYear", SqlDbType.NVarChar, 10)
-                    { Value = DbValue(txtMastersPassoutYear.Text) },
+               new SqlParameter("@MastersPassoutYear", SqlDbType.Int)
+                    { Value = mastersYearValue },
 
                 new SqlParameter("@FatherName", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtFatherName.Text) },
@@ -227,6 +254,17 @@ namespace Success24v2
 
                 new SqlParameter("@ReferenceName", SqlDbType.NVarChar, 150)
                     { Value = DbValue(txtReferenceName.Text) },
+                 new SqlParameter("@VerificationRemarks", SqlDbType.NVarChar, -1)
+                    { Value = DbValue(txtff1.Text) },
+
+                new SqlParameter("@VerificationRemarks1", SqlDbType.VarChar, 1000)
+                    { Value = DbValue(txtff2.Text) },
+
+                new SqlParameter("@VerificationRemarks2", SqlDbType.VarChar, 1000)
+                    { Value = DbValue(txtff3.Text) },
+
+                new SqlParameter("@VerificationRemarks3", SqlDbType.VarChar, 1000)
+                    { Value = DbValue(txtff4.Text) },
 
                 new SqlParameter("@ID", SqlDbType.Int)
                     { Value = StudentId }
@@ -253,11 +291,12 @@ namespace Success24v2
                         false);
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
-                ShowMessage(
-                    "Database could not update the student. Check the field types and required columns.",
-                    false);
+                System.Diagnostics.Trace.TraceError(
+                    "EditStudent Update Error: " + ex.ToString());
+
+                ShowMessage("Database Error: " + ex.Message, false);
             }
         }
 

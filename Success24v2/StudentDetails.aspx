@@ -671,7 +671,80 @@
     }
 
 }
+/* FILTER SECTION */
+.student-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 18px 20px;
+    background: #fafbfc;
+    border-bottom: 1px solid #edf0f4;
+}
 
+.filter-select {
+    height: 42px;
+    min-width: 155px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font-size: 13px;
+    outline: none;
+}
+
+.filter-select:focus {
+    border-color: #f65a18;
+    box-shadow: 0 0 0 3px rgba(246,90,24,.10);
+}
+
+.btn-filter {
+    height: 42px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-filter:hover {
+    background: #1d4ed8;
+}
+
+.btn-view {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.btn-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.btn-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.btn-view:hover,
+.btn-active:hover,
+.btn-inactive:hover {
+    opacity: .8;
+}
+
+@media(max-width:600px) {
+    .student-filter {
+        padding: 14px;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+}
         </style>
 
 </asp:Content>
@@ -696,21 +769,43 @@
                 <h2>All Student Details</h2>
 
             </div>
-               <div class="lead-search">
+            <div class="student-filter">
 
                 <asp:TextBox
                     ID="txtSearch"
                     runat="server"
                     CssClass="search-input"
-                    placeholder="Search Name / Phone / Email">
+                    placeholder="Search Name / Mobile / Email / Other Details">
                 </asp:TextBox>
 
-                <asp:Button
-                    ID="btnSearch"
+                <asp:DropDownList
+                    ID="ddlCourse"
                     runat="server"
-                    Text="Search"
-                    CssClass="btn-search"
-                    OnClick="btnSearch_Click" />
+                    CssClass="filter-select">
+                </asp:DropDownList>
+
+
+                <asp:DropDownList
+                    ID="ddlBatch"
+                    runat="server"
+                    CssClass="filter-select">
+                </asp:DropDownList>
+
+                <asp:DropDownList
+                    ID="ddlStatus"
+                    runat="server"
+                    CssClass="filter-select">
+                    <asp:ListItem Text="Active Students" Value="1" />
+                    <asp:ListItem Text="Inactive Students" Value="0" />
+                    <asp:ListItem Text="All Students" Value="-1" />
+                </asp:DropDownList>
+
+                <asp:Button
+                    ID="btnFilter"
+                    runat="server"
+                    Text="Filter"
+                    CssClass="btn-filter"
+                    OnClick="btnFilter_Click" />
 
                 <asp:Button
                     ID="btnClearSearch"
@@ -755,7 +850,9 @@
                         <asp:BoundField DataField="DOB" HeaderText="Date of Birth" DataFormatString="{0:dd-MMM-yyyy}" />
 
                         <asp:BoundField DataField="Course" HeaderText="Course" />
-
+                        <asp:BoundField
+                            DataField="BatchNo"
+                            HeaderText="Batch No" />
                         <asp:BoundField
                             DataField="Email1"
                             HeaderText="Email" />
@@ -812,29 +909,65 @@
                          <asp:BoundField
                              DataField="ReferenceName"
                              HeaderText="Reference Name" />
+                        <asp:BoundField
+                            DataField="VerificationRemarks"
+                            HeaderText="1st Feedback" />
+                        <asp:BoundField
+                            DataField="VerificationRemarks1"
+                            HeaderText="2nd Feedback" />
+                        <asp:BoundField
+                            DataField="VerificationRemarks2"
+                            HeaderText="3rd Feedback" />
+                        <asp:BoundField
+                            DataField="VerificationRemarks3"
+                            HeaderText="4th Feedback" />
 
                         
-                    <asp:TemplateField HeaderText="Action">
-                        <ItemTemplate>
-                            <asp:HyperLink
-                                ID="lnkEdit"
-                                runat="server"
-                                Text="Edit"
-                                CssClass="btn-action btn-edit"
-                                NavigateUrl='<%# "EditStudent.aspx?ID=" + Eval("ID") %>' />
+                   <asp:TemplateField HeaderText="Action">
 
-                           
-                        <asp:LinkButton
-                            ID="btnDelete"
-                            runat="server"
-                            Text="Delete"
-                            CssClass="btn-action btn-delete"
-                            CommandName="DeleteStudent"
-                            CommandArgument='<%# Eval("ID") %>'
-                            OnClientClick="return confirm('Are you sure you want to delete this student?');"
-                            CausesValidation="false" />
-                        </ItemTemplate>
-                    </asp:TemplateField>
+                <ItemTemplate>
+
+                    <%-- VIEW --%>
+                    <asp:HyperLink
+                        ID="lnkView"
+                        runat="server"
+                        Text="View"
+                        CssClass="btn-action btn-view"
+                        NavigateUrl='<%# "ViewStudent.aspx?ID=" + Eval("ID") %>' />
+
+                    <%-- EDIT --%>
+                    <asp:HyperLink
+                        ID="lnkEdit"
+                        runat="server"
+                        Text="Edit"
+                        CssClass="btn-action btn-edit"
+                        NavigateUrl='<%# "EditStudent.aspx?ID=" + Eval("ID") %>' />
+
+                    <%-- ACTIVE / INACTIVE --%>
+                    <asp:LinkButton
+                        ID="btnToggleStatus"
+                        runat="server"
+                        Text='<%# Convert.ToBoolean(Eval("Active")) ? "Active" : "Inactive" %>'
+                        CssClass='<%# Convert.ToBoolean(Eval("Active")) ? "btn-action btn-active" : "btn-action btn-inactive" %>'
+                        CommandName="ToggleStatus"
+                        CommandArgument='<%# Eval("ID") %>'
+                        OnClientClick='<%# Convert.ToBoolean(Eval("Active")) ? "return confirm(\"Make this student Inactive?\");" : "return confirm(\"Make this student Active?\");" %>'
+                        CausesValidation="false" />
+
+                    <%-- DELETE --%>
+                    <asp:LinkButton
+                        ID="btnDelete"
+                        runat="server"
+                        Text="Delete"
+                        CssClass="btn-action btn-delete"
+                        CommandName="DeleteStudent"
+                        CommandArgument='<%# Eval("ID") %>'
+                        OnClientClick="return confirm('Are you sure you want to permanently delete this student?');"
+                        CausesValidation="false" />
+
+                </ItemTemplate>
+
+            </asp:TemplateField>
 
                     </Columns>
 

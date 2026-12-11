@@ -361,26 +361,32 @@
                                   MaxLength="4" placeholder="Enter Contribution(In Months)" />
                           </div>
                         <div class="field">
-                            <label>Email Address</label>
+                            <label>First Email Address</label>
                             <asp:TextBox ID="txtEmail" runat="server"
                                 TextMode="Email" MaxLength="200"
-                                placeholder="student@example.com" />
+                                placeholder="student@gmail.com" />
                         </div>
+                         <div class="field">
+                             <label>Second Email Address</label>
+                             <asp:TextBox ID="txtEmail1" runat="server"
+                                 TextMode="Email" MaxLength="200"
+                                 placeholder="student@gmail.com" />
+                         </div>
 
                         <div class="field">
                             <label>Primary Mobile</label>
                             <asp:TextBox ID="txtMobile" runat="server"
-                                MaxLength="20" placeholder="Enter Primary number" />
+                                MaxLength="10" placeholder="Enter Primary number" />
                         </div>
                         <div class="field">
-                                <label>Primary Mobile</label>
+                                <label>Secondary Mobile</label>
                                 <asp:TextBox ID="txtsecno" runat="server"
-                                    MaxLength="20" placeholder="Enter Secondary number" />
+                                    MaxLength="10" placeholder="Enter Secondary number" />
                             </div>
                         <div class="field">
                                 <label>Whatsapp Number</label>
                                 <asp:TextBox ID="txtwap" runat="server"
-                                    MaxLength="20" placeholder="Enter Whatsapp number" />
+                                    MaxLength="10" placeholder="Enter Whatsapp number" />
                             </div>
                     </div>
                 </div>
@@ -510,6 +516,42 @@
                     </div>
                 </div>
             </section>
+              <section class="edit-card">
+                  <div class="card-heading">
+                      <div class="section-icon">&#128221;</div>
+                      <div>
+                          <h2>Feedback History</h2>
+                          <p>Student Confirmation details</p>
+                      </div>
+                  </div>
+                  <div class="card-body">
+                      <div class="form-grid">
+                          <div class="field">
+                              <label>First Feedback</label>
+                              <asp:TextBox ID="txtff1" runat="server"
+                                  MaxLength="150" placeholder="Enter First Feedback" />
+                          </div>
+                            <div class="field">
+                                 <label>Second Feedback</label>
+                                 <asp:TextBox ID="txtff2" runat="server"
+                                     MaxLength="150" placeholder="Enter Second Feedback" />
+                             </div>
+
+                           <div class="field">
+                                <label>Third Feedback</label>
+                                <asp:TextBox ID="txtff3" runat="server"
+                                    MaxLength="150" placeholder="Enter Third Feedback" />
+                            </div>
+
+                          <div class="field">
+                                 <label>Fourth Feedback</label>
+                                 <asp:TextBox ID="txtff4" runat="server"
+                                     MaxLength="150" placeholder="Enter Fourth Feedback" />
+                             </div>
+
+                      </div>
+                  </div>
+              </section>
 
             <div class="form-footer">
                 <div class="footer-note">

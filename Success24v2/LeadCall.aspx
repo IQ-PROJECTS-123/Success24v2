@@ -557,6 +557,10 @@
                             Text="Working"
                             Value="Working">
                         </asp:ListItem>
+                       <asp:ListItem
+                            Text="Confirmed"
+                            Value="Confirmed">
+                        </asp:ListItem>
 
 
                     </asp:DropDownList>
